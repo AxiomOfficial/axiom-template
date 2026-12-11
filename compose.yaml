@@ -1,0 +1,20 @@
+services:
+  app:
+    platform: linux/arm64
+    build: .
+    working_dir: /app
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - .:/app
+      - cargo-cache:/usr/local/cargo/registry
+    command:
+      - axiom
+      - dev
+      - --origin
+      - http://localhost:3000
+      - --bind
+      - 0.0.0.0:3000
+
+volumes:
+  cargo-cache:

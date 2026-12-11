@@ -1,0 +1,8 @@
+app Application {
+  identity { enabled false; }
+  page "/" {
+    title "Application";
+    allow [anonymous];
+    html "<main><h1>Your application</h1><p>Define what it is and how it may change.</p></main>";
+  }
+}
