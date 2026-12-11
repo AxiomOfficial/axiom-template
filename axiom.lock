@@ -1,8 +1,8 @@
 {
-  "compiler": "0.0.3-dev.2",
+  "compiler": "0.0.3-dev.3",
   "format": 2,
-  "framework": "0.0.3-dev.2",
-  "runtime": "0.0.3-dev.2",
+  "framework": "0.0.3-dev.3",
+  "runtime": "0.0.3-dev.3",
   "rust": "1.91.1",
-  "sdk": "0.0.3-dev.2"
+  "sdk": "0.0.3-dev.3"
 }

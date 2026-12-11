@@ -1,6 +1,6 @@
-# AXIOM operational configuration, schema version 1.
-# app.ax owns application capabilities, roles, policies and invariants.
-version = 1
+# AXIOM configuration schema2: internal services + explicitly supplied providers.
+# SQLite/native are the local defaults; external providers remain explicit options.
+version = 2
 
 [app]
 url = "http://localhost:3000"
@@ -8,52 +8,76 @@ url = "http://localhost:3000"
 [server]
 bind = "127.0.0.1:3000"
 
-# This explicitly authorises local managed services and EMPTY owned DB setup.
-# No cloud services, external database changes or data resets are authorised.
-[development]
-auto_setup = true
-auto_start_services = true
-auto_initialise_database = true
-auto_safe_migrations = false
-
 [database]
-driver = "postgresql"
+driver = "sqlite"
+path = "storage/database.sqlite"
 connection = "local"
 
 [database.connections.local]
-managed = true
+managed = false
+url = "${DATABASE_URL}"
+migration_url = "${MIGRATION_DATABASE_URL}"
 
 [database.connections.production]
 managed = false
 url = "${DATABASE_URL}"
 migration_url = "${MIGRATION_DATABASE_URL}"
 
+# Unused settings require no credentials or connections.
+# Enable identity in app.ax before configuring your reachable OIDC provider.
 [auth]
-provider = "oidc"
-managed = true
+provider = "native"
+managed = false
+issuer = "${OIDC_ISSUER}"
+client_id = "${OIDC_CLIENT_ID}"
 
 [storage]
 driver = "local"
-path = ".axiom/storage"
+path = "storage/files"
 
+# Existing asset declarations continue to REQUIRE malware verification.
 [scanner]
 driver = "clamav"
-managed = true
+managed = false
+address = "${CLAMAV_ADDRESS}"
 
 [mail]
-driver = "smtp"
-managed = true
+driver = "log"
+path = "storage/mail"
+from = "AXIOM <noreply@localhost.invalid>"
+max_messages = 500
+max_bytes = 16777216
+retention_seconds = 604800
 
 [cache]
 driver = "memory"
+max_entries = 512
+lifetime_seconds = 60
+
+[queue]
+driver = "database"
+worker = "internal"
+poll_interval_ms = 2000
+shutdown_timeout_seconds = 30
+
+[logging]
+driver = "local"
+path = "storage/logs"
+max_bytes = 1048576
+retained_files = 3
 
 [integrations]
-# Development records durable effects but does not deliver them by default.
-# Enable only with deliberate local/test providers; testing never runs a worker.
+# Private local capture works without this. External dev delivery stays off.
 allow_development_delivery = false
+allow_http_delivery = false
 
 [testing]
-managed_services = true
+# SQLite tests use isolated temporary private databases without external services.
+# PostgreSQL/MySQL tests require a dedicated test service and the following opt-in.
+# Explicitly opt in to creating unique owned disposable DBs on that test service.
+allow_create_database = false
+# database_url = "${TEST_DATABASE_URL}"
+# migration_url = "${TEST_MIGRATION_DATABASE_URL}"
 
 [build]
 output = "dist"
@@ -67,26 +91,11 @@ bind = "0.0.0.0:3000"
 [profiles.production.database]
 connection = "production"
 
-[profiles.production.auth]
-managed = false
-issuer = "${OIDC_ISSUER}"
-client_id = "${OIDC_CLIENT_ID}"
-# Set client_secret = "${OIDC_CLIENT_SECRET}" only for confidential clients.
-
-[profiles.production.storage]
-driver = "s3"
-endpoint = "${S3_ENDPOINT}"
-bucket = "${S3_BUCKET}"
-region = "us-east-1"
-access_key = "${S3_ACCESS_KEY}"
-secret_key = "${S3_SECRET_KEY}"
-
-[profiles.production.scanner]
-managed = false
-address = "${CLAMAV_ADDRESS}"
-
+# Capture must never masquerade as production delivery.
 [profiles.production.mail]
-managed = false
+driver = "smtp"
 host = "${SMTP_HOST}"
 from = "${SMTP_FROM}"
-# Add credential references only when your relay requires them.
+
+[profiles.production.logging]
+driver = "stderr"
