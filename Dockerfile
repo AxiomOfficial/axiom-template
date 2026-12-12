@@ -6,15 +6,15 @@ RUN apt-get update && apt-get install -y \
 
 RUN set -eux; \
     cd /tmp; \
-    ARCHIVE="axiom-0.0.3-dev.3-linux-aarch64.tar.gz"; \
-    curl -fSL "https://github.com/AxiomOfficial/axiom-template/releases/download/v0.0.3-dev.3/${ARCHIVE}" -o "$ARCHIVE"; \
-    printf '%s  %s\n' 'd7a647636eb2e9592ad27498dbc8f5ab5e0d7759e3f6fca4c3d1674d3aacabd2' "$ARCHIVE" | sha256sum -c -; \
+    ARCHIVE="axiom-0.0.3-dev.4-linux-aarch64.tar.gz"; \
+    curl -fSL "https://github.com/AxiomOfficial/axiom-template/releases/download/v0.0.3-dev.4/${ARCHIVE}" -o "$ARCHIVE"; \
+    printf '%s  %s\n' '8d5300cde9225560ba3ab91d75c18840d0d63f472477bb2e584e0f73d9632bad' "$ARCHIVE" | sha256sum -c -; \
     tar -xzf "$ARCHIVE"; \
-    cd axiom-0.0.3-dev.3-linux-aarch64; \
+    cd axiom-0.0.3-dev.4-linux-aarch64; \
     python3 install.py verify; \
     ./install.sh --prefix /opt/axiom; \
     cd /tmp; \
-    rm -rf "$ARCHIVE" axiom-0.0.3-dev.3-linux-aarch64
+    rm -rf "$ARCHIVE" axiom-0.0.3-dev.4-linux-aarch64
 
 ENV PATH="/opt/axiom/bin:${PATH}"
 
