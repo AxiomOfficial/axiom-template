@@ -6,7 +6,7 @@ environment settings. `storage/` and `.env*` contain private development data.
 
 Read the [official AXIOM documentation](https://github.com/AxiomOfficial/axiom-docs)
 for language, inline/modular examples, native authentication, services, configuration,
-testing and deployment. Use the documentation matching `axiom.lock` (0.0.3-dev.4).
+testing and deployment. Use the documentation matching `axiom.lock` (0.0.3-dev.5).
 
 With the native CLI and Rust/Cargo 1.91.1 plus a C linker installed:
 
